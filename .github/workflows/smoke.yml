@@ -1,0 +1,47 @@
+name: Test setup
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [prove, prechecked, antt]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./
+        with:
+          mode: ${{ matrix.mode }}
+      - name: Check the compiler, paths and an AnTT module
+        run: |
+          test "$(realpath ../ext/rattle/rattle)" = "$RATTLE"
+          test "$(command -v antt)" = "$ANTT"
+          test "$(command -v rattle)" = "$RATTLE/build/rattle"
+          rattle --help > /dev/null
+          cd "$ANTT_HOME/lib"
+          antt check src/Bool.antt
+      - name: Check Bazel and the upstream proof mode
+        if: matrix.mode != 'antt'
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          cd "$RATTLE"
+          bazel --version
+          if [[ "$MODE" == prechecked ]]; then
+            test -d build/checked
+            grep -F -- '--define=checked=take' "$HOME/.bazelrc"
+          else
+            test ! -d build/checked
+            grep -F -- '--define=checked=off' "$HOME/.bazelrc"
+          fi

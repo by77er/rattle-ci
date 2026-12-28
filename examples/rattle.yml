@@ -20,6 +20,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: by77er/rattle-ci@main
+      - uses: by77er/rattle-ci@836598aa4b040b4f223cb0fa0536e7a83eba59d2
       - run: bazel build //...
       - run: bazel test --test_output=errors //...
