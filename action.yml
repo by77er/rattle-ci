@@ -15,10 +15,11 @@ runs:
       run: bash "$GITHUB_ACTION_PATH/setup.sh"
     - name: Set up Bazelisk
       if: inputs.mode != 'antt'
-      uses: bazel-contrib/setup-bazel@e8776f58fb6a6e9055cbaf1b38c52ccc5247e9c4 # 0.14.0
+      uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
         bazelisk-cache: true
         repository-cache: true
+        cache-save: ${{ github.event_name == 'push' && hashFiles('MODULE.bazel') != '' }}
         bazelrc: |
           build --jobs=1
           build --define=checked=${{ inputs.mode == 'prechecked' && 'take' || 'off' }}
