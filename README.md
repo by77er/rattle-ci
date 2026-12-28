@@ -8,10 +8,10 @@ Copy [examples/rattle.yml](examples/rattle.yml) to `.github/workflows/rattle.yml
 
 ```yaml
 steps:
-  - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
       persist-credentials: false
-  - uses: by77er/rattle-ci@836598aa4b040b4f223cb0fa0536e7a83eba59d2
+  - uses: by77er/rattle-ci@055bb22fd995a7c4e0bbb23ca00652c174390b9e
   - run: bazel build //core:async_core //kit:async_kit //runtime:rattle_async
   - run: bazel test --test_output=errors //tests/...
 ```
@@ -29,7 +29,7 @@ Use `permissions: {contents: read}` and `runs-on: ubuntu-24.04`. No personal acc
 Both Bazel modes set `--jobs=1` to limit memory use. Override it on the Bazel command line for larger runners. The action caches Bazelisk and downloaded repositories only. It does not share generated proofs or AnTT state across runs.
 
 ```yaml
-- uses: by77er/rattle-ci@836598aa4b040b4f223cb0fa0536e7a83eba59d2
+- uses: by77er/rattle-ci@055bb22fd995a7c4e0bbb23ca00652c174390b9e
   with:
     mode: antt
 - run: |
