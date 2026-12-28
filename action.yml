@@ -1,0 +1,24 @@
+name: Set up Rattle
+description: Install a pinned Rattle toolchain for Bazel proofs, tests or standalone AnTT checks on x86-64 Linux.
+inputs:
+  mode:
+    description: "Use prove to check upstream proofs, prechecked to trust upstream proof results, or antt for standalone AnTT."
+    required: false
+    default: prove
+runs:
+  using: composite
+  steps:
+    - name: Install Rattle and AnTT
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"
+    - name: Set up Bazelisk
+      if: inputs.mode != 'antt'
+      uses: bazel-contrib/setup-bazel@e8776f58fb6a6e9055cbaf1b38c52ccc5247e9c4 # 0.14.0
+      with:
+        bazelisk-cache: true
+        repository-cache: true
+        bazelrc: |
+          build --jobs=1
+          build --define=checked=${{ inputs.mode == 'prechecked' && 'take' || 'off' }}
